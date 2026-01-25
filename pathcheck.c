@@ -6,7 +6,7 @@
 /*   By: jalamarn <jalamarn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/22 13:43:15 by jalamarn          #+#    #+#             */
-/*   Updated: 2026/01/22 15:16:49 by jalamarn         ###   ########.fr       */
+/*   Updated: 2026/01/25 18:15:10 by jalamarn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,33 +59,17 @@ static t_point	find_player(char **map)
 	return ((t_point){-1, -1});
 }
 
-static int	bfs_fill(char **copy, t_point start, int width, int height)
+static void	flood_fill(char **copy, t_point pos, t_point size)
 {
-	t_point	*queue;
-	int		head;
-	int		tail;
-	t_point	p;
-
-	queue = malloc(sizeof(t_point) * width * height);
-	if (!queue)
-		return (0);
-	head = 0;
-	tail = 0;
-	queue[tail++] = start;
-	while (head < tail)
-	{
-		p = queue[head++];
-		if (p.x < 0 || p.y < 0 || p.x >= width || p.y >= height
-			|| copy[p.y][p.x] == '1' || copy[p.y][p.x] == 'V')
-			continue ;
-		copy[p.y][p.x] = 'V';
-		queue[tail++] = (t_point){p.x + 1, p.y};
-		queue[tail++] = (t_point){p.x - 1, p.y};
-		queue[tail++] = (t_point){p.x, p.y + 1};
-		queue[tail++] = (t_point){p.x, p.y - 1};
-	}
-	free(queue);
-	return (1);
+	if (pos.x < 0 || pos.y < 0 || pos.x >= size.x || pos.y >= size.y)
+		return ;
+	if (copy[pos.y][pos.x] == '1' || copy[pos.y][pos.x] == 'V')
+		return ;
+	copy[pos.y][pos.x] = 'V';
+	flood_fill(copy, (t_point){pos.x + 1, pos.y}, size);
+	flood_fill(copy, (t_point){pos.x - 1, pos.y}, size);
+	flood_fill(copy, (t_point){pos.x, pos.y + 1}, size);
+	flood_fill(copy, (t_point){pos.x, pos.y - 1}, size);
 }
 
 static int	check_reachable(char **copy)
@@ -121,11 +105,12 @@ int	path_valid_iter(char **map)
 	if (!copy)
 		return (0);
 	start = find_player(map);
-	if (!bfs_fill(copy, start, width, height))
+	if (start.x < 0 || start.y < 0)
 	{
 		free_map(copy);
 		return (0);
 	}
+	flood_fill(copy, start, (t_point){width, height});
 	if (!check_reachable(copy))
 	{
 		free_map(copy);

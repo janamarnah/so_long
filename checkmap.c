@@ -6,28 +6,11 @@
 /*   By: jalamarn <jalamarn@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/22 13:14:01 by jalamarn          #+#    #+#             */
-/*   Updated: 2026/01/22 13:52:40 by jalamarn         ###   ########.fr       */
+/*   Updated: 2026/01/25 18:14:17 by jalamarn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "so_long.h"
-
-static int	is_valid_char(char c)
-{
-	return (c == '0' || c == '1' || c == 'C' || c == 'E' || c == 'P');
-}
-
-static int	line_length(char *line)
-{
-	int	len;
-
-	if (!line)
-		return (0);
-	len = ft_strlen(line);
-	if (len > 0 && line[len - 1] == '\n')
-		len--;
-	return (len);
-}
 
 static int	is_rectangular(char **map)
 {
